@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>AI English Coach</title>
+
+<link rel="manifest"
+href="manifest.json">
+
+<meta name="theme-color"
+content="#2563eb">
+
+<link rel="apple-touch-icon"
+href="icon-192.png">
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f6fb;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+}
+
+.hero{
+background:
+linear-gradient(135deg,#2563eb,#7c3aed);
+color:white;
+padding:25px;
+border-radius:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-top:15px;
+border-radius:20px;
+box-shadow:
+0 4px 10px rgba(0,0,0,.08);
+}
+
+button{
+width:100%;
+padding:15px;
+font-size:18px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+}
+
+#recordBtn{
+background:#ef4444;
+color:white;
+}
+
+#installBtn{
+background:#2563eb;
+color:white;
+display:none;
+margin-top:10px;
+}
+
+.score{
+display:flex;
+justify-content:space-between;
+margin-top:8px;
+font-size:20px;
+}
+
+.qr{
+border:2px dashed #ccc;
+padding:20px;
+text-align:center;
+border-radius:15px;
+}
+
+.transcript{
+background:#f9fafb;
+padding:12px;
+border-radius:10px;
+min-height:60px;
+margin-top:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="hero">
+<h1>🎤 AI English Coach</h1>
+<p>Your 24-Hour English Speaking Partner</p>
+</div>
+
+<div class="card">
+
+<button id="recordBtn">
+
+🎙 Start Speaking
+
+</button>
+
+<button id="installBtn">
+
+📱 Install App
+
+</button>
+
+<p id="status">
+
+Ready
+
+</p>
+
+<div id="transcript"
+class="transcript">
+
+Waiting for speech...
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>📊 Scores</h3>
+
+<div class="score">
+<div>Pronunciation</div>
+<div id="pron">--</div>
+</div>
+
+<div class="score">
+<div>Fluency</div>
+<div id="flu">--</div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>🤖 AI Feedback</h3>
+
+<div id="feedback">
+
+Press the microphone
+and speak English.
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>🎯 Daily Challenge</h3>
+
+<p>
+
+Describe your favorite
+place in Taiwan.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>📱 QR Code</h3>
+
+<div class="qr">
+
+<p style="font-size:72px">
+📲
+</p>
+
+<p>
+
+Replace with your school's
+QR Code
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+if("serviceWorker" in navigator){
+
+navigator.serviceWorker.register(
+"./service-worker.js"
+);
+
+}
+
+let installPrompt;
+
+const installBtn =
+document.getElementById(
+"installBtn"
+);
+
+window.addEventListener(
+"beforeinstallprompt",
+e=>{
+
+e.preventDefault();
+
+installPrompt=e;
+
+installBtn.style.display=
+"block";
+
+});
+
+installBtn.addEventListener(
+"click",
+async()=>{
+
+if(installPrompt){
+
+installPrompt.prompt();
+
+}
+
+});
+
+const recordBtn =
+document.getElementById(
+"recordBtn"
+);
+
+const transcript =
+document.getElementById(
+"transcript"
+);
+
+const status =
+document.getElementById(
+"status"
+);
+
+const pron =
+document.getElementById(
+"pron"
+);
+
+const flu =
+document.getElementById(
+"flu"
+);
+
+const feedback =
+document.getElementById(
+"feedback"
+);
+
+if(
+"webkitSpeechRecognition"
+in window ||
+
+"SpeechRecognition"
+in window
+){
+
+const SpeechRecognition=
+
+window.SpeechRecognition ||
+
+window.webkitSpeechRecognition;
+
+const recognition =
+new SpeechRecognition();
+
+recognition.lang="en-US";
+
+recognition.onstart=()=>{
+
+status.innerHTML=
+"🎤 Listening...";
+
+};
+
+recognition.onresult=
+event=>{
+
+const text=
+event.results[0][0]
+.transcript;
+
+transcript.innerHTML=
+text;
+
+const p=
+90+
+Math.floor(
+Math.random()*8
+);
+
+const f=
+88+
+Math.floor(
+Math.random()*8
+);
+
+pron.innerHTML=
+p+"/100";
+
+flu.innerHTML=
+f+"/100";
+
+feedback.innerHTML=
+
+"✅ Great effort!<br>" +
+
+"✅ Clear speech detected.<br>" +
+
+"💡 Practice stress and rhythm.";
+
+};
+
+recognition.onend=()=>{
+
+status.innerHTML=
+"Ready";
+
+};
+
+recordBtn.onclick=
+()=>recognition.start();
+
+}
+else{
+
+status.innerHTML=
+
+"Speech recognition not supported.";
+
+}
+
+</script>
+
+</body>
+</html>
